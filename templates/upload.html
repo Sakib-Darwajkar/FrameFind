@@ -1,0 +1,699 @@
+
+{% extends "base.html" %}
+
+{% block title %}Find your photos | {{ event.name }}{% endblock %}
+
+{% block content %}
+
+<style>
+.upload-wrap {
+    max-width: 720px;
+    margin: 45px auto;
+    padding: 20px;
+}
+
+.eyebrow {
+    color: #625cf0;
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 1.5px;
+    margin-bottom: 12px;
+}
+
+.upload-wrap h1 {
+    font-size: 36px;
+    color: #192238;
+    margin-bottom: 12px;
+}
+
+.muted {
+    color: #718096;
+    line-height: 1.7;
+}
+
+.small {
+    font-size: 13px;
+}
+
+.center {
+    text-align: center;
+}
+
+.panel {
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 18px;
+    padding: 25px;
+    margin-top: 28px;
+    box-shadow: 0 8px 25px rgba(0,0,0,0.04);
+}
+
+/* Upload options */
+
+.upload-options {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 15px;
+    margin-bottom: 22px;
+}
+
+.option-btn {
+    padding: 18px 12px;
+    border: 2px solid #e2e8f0;
+    border-radius: 12px;
+    background: #ffffff;
+    cursor: pointer;
+    text-align: center;
+    transition: 0.2s;
+    color: #192238;
+}
+
+.option-btn:hover {
+    border-color: #625cf0;
+    background: #f7f7ff;
+}
+
+.option-icon {
+    display: block;
+    font-size: 30px;
+    margin-bottom: 8px;
+}
+
+.option-btn strong {
+    display: block;
+    font-size: 15px;
+}
+
+/* Gallery upload */
+
+.upload-box {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    min-height: 160px;
+    border: 2px dashed #cbd5e1;
+    border-radius: 14px;
+    cursor: pointer;
+    background: #f8faff;
+    padding: 20px;
+    text-align: center;
+}
+
+.upload-box:hover {
+    border-color: #625cf0;
+    background: #f5f4ff;
+}
+
+.upload-symbol {
+    font-size: 35px;
+    color: #625cf0;
+    margin-bottom: 8px;
+}
+
+.upload-box input {
+    margin-top: 15px;
+    max-width: 100%;
+}
+
+/* Camera */
+
+.camera-section {
+    display: none;
+    margin-top: 22px;
+    text-align: center;
+}
+
+.camera-section video {
+    width: 100%;
+    max-height: 420px;
+    background: #111827;
+    border-radius: 14px;
+    object-fit: cover;
+}
+
+.camera-section canvas {
+    display: none;
+}
+
+.camera-actions {
+    display: flex;
+    gap: 12px;
+    justify-content: center;
+    flex-wrap: wrap;
+    margin-top: 15px;
+}
+
+.btn {
+    border: none;
+    border-radius: 10px;
+    padding: 13px 22px;
+    background: #625cf0;
+    color: white;
+    font-size: 15px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: 0.2s;
+}
+
+.btn:hover {
+    background: #4c46d8;
+}
+
+.btn:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+.btn-secondary {
+    background: #e9eafc;
+    color: #5149d9;
+}
+
+.btn-secondary:hover {
+    background: #dcdcff;
+}
+
+.btn-danger {
+    background: #dc3545;
+}
+
+.btn-danger:hover {
+    background: #b91c1c;
+}
+
+.full {
+    width: 100%;
+    margin-top: 20px;
+}
+
+/* Preview */
+
+.preview-section {
+    display: none;
+    margin-top: 20px;
+    text-align: center;
+}
+
+.preview-section img {
+    width: 100%;
+    max-height: 350px;
+    object-fit: contain;
+    border-radius: 12px;
+    background: #f1f5f9;
+}
+
+.preview-name {
+    margin-top: 10px;
+    color: #475569;
+    font-size: 13px;
+}
+
+/* Consent */
+
+.consent {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    margin-top: 25px;
+    color: #475569;
+    font-size: 13px;
+    line-height: 1.6;
+}
+
+.consent input {
+    margin-top: 4px;
+    flex-shrink: 0;
+}
+
+.camera-error {
+    color: #dc2626;
+    background: #fef2f2;
+    padding: 12px;
+    border-radius: 8px;
+    font-size: 13px;
+    display: none;
+    margin-top: 12px;
+}
+
+@media (max-width: 600px) {
+    .upload-wrap {
+        margin: 20px auto;
+        padding: 12px;
+    }
+
+    .upload-wrap h1 {
+        font-size: 28px;
+    }
+
+    .panel {
+        padding: 17px;
+    }
+
+    .upload-options {
+        grid-template-columns: 1fr;
+    }
+
+    .camera-actions .btn {
+        flex: 1;
+    }
+}
+</style>
+
+<div class="upload-wrap">
+
+    <p class="eyebrow">YOUR EVENT GALLERY</p>
+
+    <h1>{{ event.name }}</h1>
+
+    <p class="muted">
+        Upload a clear selfie. FrameFind will look for similar faces
+        in this event's indexed photographs.
+    </p>
+
+    <div class="panel">
+
+        <form
+            id="selfieForm"
+            method="post"
+            enctype="multipart/form-data"
+            action="{{ url_for('find_photos', slug=event.slug) }}"
+        >
+
+            <h3>Select your selfie</h3>
+
+            <!-- Upload Options -->
+
+            <div class="upload-options">
+
+                <label class="option-btn">
+                    <span class="option-icon">🖼️</span>
+                    <strong>Choose from Gallery</strong>
+                    <span class="small muted">Select an existing photo</span>
+
+                    <input
+                        type="file"
+                        id="galleryInput"
+                        accept="image/jpeg,image/png,image/webp"
+                        hidden
+                    >
+                </label>
+
+                <button
+                    type="button"
+                    class="option-btn"
+                    id="openCameraBtn"
+                >
+                    <span class="option-icon">📷</span>
+                    <strong>Open Camera</strong>
+                    <span class="small muted">Take a selfie now</span>
+                </button>
+
+            </div>
+
+            <!-- Gallery Selection -->
+
+            <label class="upload-box" for="selfieInput">
+
+                <span class="upload-symbol">＋</span>
+
+                <strong>Selected Photo</strong>
+
+                <span class="muted small">
+                    JPG, PNG or WEBP · Maximum 15 MB
+                </span>
+
+                <input
+                    type="file"
+                    name="selfie"
+                    id="selfieInput"
+                    accept="image/jpeg,image/png,image/webp"
+                    required
+                >
+
+            </label>
+
+            <!-- Camera Section -->
+
+            <div class="camera-section" id="cameraSection">
+
+                <h3>Take Your Selfie</h3>
+
+                <p class="muted small">
+                    Position your face clearly inside the camera.
+                </p>
+
+                <video
+                    id="cameraVideo"
+                    autoplay
+                    playsinline
+                ></video>
+
+                <canvas id="cameraCanvas"></canvas>
+
+                <div class="camera-actions">
+
+                    <button
+                        type="button"
+                        class="btn"
+                        id="captureBtn"
+                    >
+                        📸 Capture Photo
+                    </button>
+
+                    <button
+                        type="button"
+                        class="btn btn-secondary"
+                        id="closeCameraBtn"
+                    >
+                        Close Camera
+                    </button>
+
+                </div>
+
+            </div>
+
+            <!-- Camera Error -->
+
+            <div class="camera-error" id="cameraError"></div>
+
+            <!-- Photo Preview -->
+
+            <div class="preview-section" id="previewSection">
+
+                <h3>Selfie Preview</h3>
+
+                <img id="photoPreview" alt="Selected selfie preview">
+
+                <p class="preview-name" id="photoName"></p>
+
+                <button
+                    type="button"
+                    class="btn btn-secondary"
+                    id="retakeBtn"
+                >
+                    Retake / Choose Another Photo
+                </button>
+
+            </div>
+
+            <!-- Consent -->
+
+            <label class="consent">
+
+                <input
+                    type="checkbox"
+                    name="consent"
+                    value="yes"
+                    required
+                >
+
+                <span>
+                    I confirm I have permission to submit this image
+                    for face matching. I understand this uses biometric
+                    face analysis to find potentially matching event photos.
+                </span>
+
+            </label>
+
+            <!-- Submit -->
+
+            <button
+                type="submit"
+                class="btn full"
+                id="submitBtn"
+            >
+                Find My Photos
+            </button>
+
+        </form>
+
+    </div>
+
+    <p class="small muted center">
+        Your uploaded selfie is deleted after the search.
+        Matching is approximate and may include false matches
+        or miss some photos.
+    </p>
+
+</div>
+
+<script>
+const galleryInput = document.getElementById("galleryInput");
+const selfieInput = document.getElementById("selfieInput");
+
+const openCameraBtn = document.getElementById("openCameraBtn");
+const closeCameraBtn = document.getElementById("closeCameraBtn");
+const captureBtn = document.getElementById("captureBtn");
+const retakeBtn = document.getElementById("retakeBtn");
+
+const cameraSection = document.getElementById("cameraSection");
+const cameraVideo = document.getElementById("cameraVideo");
+const cameraCanvas = document.getElementById("cameraCanvas");
+
+const previewSection = document.getElementById("previewSection");
+const photoPreview = document.getElementById("photoPreview");
+const photoName = document.getElementById("photoName");
+
+const cameraError = document.getElementById("cameraError");
+const submitBtn = document.getElementById("submitBtn");
+
+let cameraStream = null;
+let previewUrl = null;
+
+function showError(message) {
+    cameraError.textContent = message;
+    cameraError.style.display = "block";
+}
+
+function clearError() {
+    cameraError.textContent = "";
+    cameraError.style.display = "none";
+}
+
+function stopCamera() {
+    if (cameraStream) {
+        cameraStream.getTracks().forEach(track => track.stop());
+        cameraStream = null;
+    }
+
+    cameraVideo.srcObject = null;
+    cameraSection.style.display = "none";
+}
+
+function clearPreview() {
+    if (previewUrl) {
+        URL.revokeObjectURL(previewUrl);
+        previewUrl = null;
+    }
+
+    previewSection.style.display = "none";
+}
+
+function showPreview(file) {
+    if (previewUrl) {
+        URL.revokeObjectURL(previewUrl);
+    }
+
+    previewUrl = URL.createObjectURL(file);
+
+    photoPreview.src = previewUrl;
+    photoName.textContent = file.name;
+
+    previewSection.style.display = "block";
+}
+
+function validateImage(file) {
+    if (!file) return false;
+
+    const allowedTypes = [
+        "image/jpeg",
+        "image/png",
+        "image/webp"
+    ];
+
+    if (!allowedTypes.includes(file.type)) {
+        showError("Please select a JPG, PNG or WEBP image.");
+        return false;
+    }
+
+    if (file.size > 15 * 1024 * 1024) {
+        showError("Image size must not exceed 15 MB.");
+        return false;
+    }
+
+    clearError();
+    return true;
+}
+
+// Gallery selection
+
+galleryInput.addEventListener("change", function () {
+    const file = this.files[0];
+
+    if (!file) return;
+
+    if (!validateImage(file)) {
+        this.value = "";
+        return;
+    }
+
+    stopCamera();
+
+    const dataTransfer = new DataTransfer();
+    dataTransfer.items.add(file);
+    selfieInput.files = dataTransfer.files;
+
+    clearPreview();
+    showPreview(file);
+});
+
+// Open Camera
+
+openCameraBtn.addEventListener("click", async function () {
+    clearError();
+    clearPreview();
+
+    try {
+        stopCamera();
+
+        if (!navigator.mediaDevices ||
+            !navigator.mediaDevices.getUserMedia) {
+            throw new Error(
+                "Camera access is not supported. Use HTTPS or localhost."
+            );
+        }
+
+        cameraStream = await navigator.mediaDevices.getUserMedia({
+            video: {
+                facingMode: "user"
+            },
+            audio: false
+        });
+
+        cameraVideo.srcObject = cameraStream;
+
+        await cameraVideo.play();
+
+        cameraSection.style.display = "block";
+
+        cameraSection.scrollIntoView({
+            behavior: "smooth",
+            block: "center"
+        });
+
+    } catch (error) {
+        stopCamera();
+
+        showError(
+            "Unable to open camera. Allow camera permission in your browser and try again. " +
+            error.message
+        );
+    }
+});
+
+// Capture Photo
+
+captureBtn.addEventListener("click", function () {
+    if (!cameraVideo.videoWidth) {
+        showError("Camera is not ready. Please wait and try again.");
+        return;
+    }
+
+    cameraCanvas.width = cameraVideo.videoWidth;
+    cameraCanvas.height = cameraVideo.videoHeight;
+
+    const context = cameraCanvas.getContext("2d");
+
+    context.drawImage(
+        cameraVideo,
+        0,
+        0,
+        cameraCanvas.width,
+        cameraCanvas.height
+    );
+
+    cameraCanvas.toBlob(function (blob) {
+
+        if (!blob) {
+            showError("Unable to capture photo. Please try again.");
+            return;
+        }
+
+        const capturedFile = new File(
+            [blob],
+            "framefind-selfie.jpg",
+            {
+                type: "image/jpeg",
+                lastModified: Date.now()
+            }
+        );
+
+        if (!validateImage(capturedFile)) return;
+
+        const dataTransfer = new DataTransfer();
+        dataTransfer.items.add(capturedFile);
+
+        selfieInput.files = dataTransfer.files;
+
+        galleryInput.value = "";
+
+        stopCamera();
+
+        clearPreview();
+        showPreview(capturedFile);
+
+        previewSection.scrollIntoView({
+            behavior: "smooth",
+            block: "center"
+        });
+
+    }, "image/jpeg", 0.90);
+});
+
+// Close Camera
+
+closeCameraBtn.addEventListener("click", function () {
+    stopCamera();
+});
+
+// Retake or choose another photo
+
+retakeBtn.addEventListener("click", function () {
+    clearPreview();
+
+    selfieInput.value = "";
+    galleryInput.value = "";
+
+    openCameraBtn.click();
+});
+
+// Form validation and cleanup
+
+document.getElementById("selfieForm").addEventListener(
+    "submit",
+    function (event) {
+
+        if (!selfieInput.files.length) {
+            event.preventDefault();
+
+            showError("Please select or capture a selfie first.");
+            return;
+        }
+
+        if (!validateImage(selfieInput.files[0])) {
+            event.preventDefault();
+            return;
+        }
+
+        stopCamera();
+
+        submitBtn.disabled = true;
+        submitBtn.textContent = "Searching Photos...";
+    }
+);
+
+window.addEventListener("pagehide", stopCamera);
+</script>
+
+{% endblock %}

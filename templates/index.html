@@ -1,0 +1,4 @@
+{% extends "base.html" %}{% block title %}FrameFind | Event photo discovery{% endblock %}{% block content %}
+<section class="hero"><p class="eyebrow">SMART EVENT PHOTOGRAPHY</p><h1>Your moments.<br><span>Found in seconds.</span></h1><p class="muted">Scan an event QR code, upload a clear selfie and discover event photographs that may contain you.</p><a class="btn" href="{{ url_for('admin_login') }}">Manage events</a></section>
+<section><h2>Available events</h2>{% if events %}<div class="cards">{% for event in events %}<a class="event-card" href="{{ url_for('event_page',slug=event.slug) }}"><div class="event-icon">✦</div><h3>{{ event.name }}</h3><p>Open photo finder →</p></a>{% endfor %}</div>{% else %}<div class="empty">No public events are available yet.</div>{% endif %}</section>
+{% endblock %}

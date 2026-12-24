@@ -1,0 +1,9 @@
+Flask==3.1.1
+Flask-SQLAlchemy==3.1.1
+PyMySQL==1.1.1
+cryptography==45.0.5
+Pillow==11.2.1
+qrcode[pil]==8.2
+deepface==0.0.93
+tf-keras==2.19.0
+numpy<2

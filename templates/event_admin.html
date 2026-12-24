@@ -1,0 +1,346 @@
+
+{% extends "base.html" %}
+{% block title %}{{ event.name }} | FrameFind{% endblock %}
+
+{% block content %}
+
+<style>
+    .event-workspace {
+        width: 100%;
+    }
+
+    .page-head {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 20px;
+        flex-wrap: wrap;
+        margin: 25px 0;
+    }
+
+    .page-head h1 {
+        margin: 5px 0;
+    }
+
+    .two-col {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 22px;
+        align-items: stretch;
+    }
+
+    .panel {
+        padding: 24px;
+        border-radius: 14px;
+        background: var(--panel, #ffffff);
+        border: 1px solid var(--border, #e5e7eb);
+    }
+
+    .panel h2 {
+        margin-top: 0;
+    }
+
+    .upload-form {
+        margin-top: 20px;
+    }
+
+    .upload-form input[type="file"] {
+        display: block;
+        width: 100%;
+        margin-bottom: 20px;
+        padding: 12px;
+        border: 1px dashed #999;
+        border-radius: 8px;
+    }
+
+    .center {
+        text-align: center;
+    }
+
+    .qr {
+        width: 210px;
+        height: 210px;
+        object-fit: contain;
+        display: block;
+        margin: 20px auto;
+        background: white;
+        padding: 10px;
+        border-radius: 10px;
+    }
+
+    .gallery-section {
+        margin-top: 30px;
+    }
+
+    .gallery-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 10px;
+        margin-bottom: 20px;
+    }
+
+    .photo-count {
+        padding: 7px 13px;
+        border-radius: 20px;
+        background: #e0f2fe;
+        color: #0369a1;
+        font-size: 13px;
+        font-weight: 600;
+    }
+
+    .photo-grid {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 18px;
+    }
+
+    .photo-card {
+        overflow: hidden;
+        border-radius: 12px;
+        border: 1px solid var(--border, #e5e7eb);
+        background: var(--panel, #ffffff);
+    }
+
+    .photo-card img {
+        display: block;
+        width: 100%;
+        height: 190px;
+        object-fit: cover;
+        transition: transform 0.3s ease;
+    }
+
+    .photo-card img:hover {
+        transform: scale(1.04);
+    }
+
+    .photo-info {
+        padding: 10px;
+        font-size: 12px;
+        overflow-wrap: anywhere;
+    }
+
+    .empty-gallery {
+        padding: 45px 20px;
+        text-align: center;
+        border: 2px dashed #aaa;
+        border-radius: 12px;
+        margin-top: 15px;
+    }
+
+    .empty-gallery h3 {
+        margin-bottom: 8px;
+    }
+
+    .small {
+        font-size: 13px;
+    }
+
+    @media (max-width: 850px) {
+        .two-col {
+            grid-template-columns: 1fr;
+        }
+
+        .photo-grid {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+    }
+
+    @media (max-width: 480px) {
+        .photo-grid {
+            grid-template-columns: 1fr;
+        }
+
+        .photo-card img {
+            height: 230px;
+        }
+    }
+</style>
+
+<div class="event-workspace">
+
+    <!-- Back to Dashboard -->
+
+    <a href="{{ url_for('admin') }}">
+        ← Back to All Events
+    </a>
+
+    <!-- Event Header -->
+
+    <div class="page-head">
+
+        <div>
+            <p class="eyebrow">EVENT WORKSPACE</p>
+
+            <h1>{{ event.name }}</h1>
+
+            <p class="muted">
+                Manage event photographs, QR code and gallery.
+            </p>
+        </div>
+
+        <form method="POST"
+              action="{{ url_for('delete_event', slug=event.slug) }}"
+              onsubmit="return confirm('Are you sure you want to permanently delete this event and all its photographs? This action cannot be undone.');">
+
+            <button type="submit"
+                    class="btn"
+                    style="background:#dc2626;color:white;">
+                Delete Event
+            </button>
+
+        </form>
+
+    </div>
+
+    <!-- Upload and QR Section -->
+
+    <div class="two-col">
+
+        <!-- Upload Photographs -->
+
+        <section class="panel">
+
+            <h2>Upload Event Photographs</h2>
+
+            <p class="muted">
+                Upload multiple JPG, PNG or WEBP photographs.
+                FrameFind will process images, detect faces and
+                generate searchable face embeddings.
+            </p>
+
+            <form class="upload-form"
+                  method="POST"
+                  enctype="multipart/form-data"
+                  action="{{ url_for('add_event_photos', slug=event.slug) }}">
+
+                <input type="file"
+                       name="photos"
+                       accept="image/jpeg,image/png,image/webp"
+                       multiple
+                       required>
+
+                <button type="submit" class="btn">
+                    Upload and Process Photos
+                </button>
+
+            </form>
+
+            <p class="small muted">
+                Use clear, original photographs for better matching.
+            </p>
+
+        </section>
+
+
+        <!-- Event QR Code -->
+
+        <section class="panel center">
+
+            <h2>Event QR Code</h2>
+
+            <p class="muted">
+                Share this QR code with guests to let them
+                upload their selfies and find matching photographs.
+            </p>
+
+            <img class="qr"
+                 src="{{ url_for('qr_code', slug=event.slug) }}"
+                 alt="QR Code for {{ event.name }}">
+
+            <a class="btn secondary"
+               href="{{ url_for('event_page', slug=event.slug) }}"
+               target="_blank">
+
+                Preview Guest Upload Page
+
+            </a>
+
+            <p class="small muted" style="margin-top:15px;">
+                Public Event Link:
+            </p>
+
+            <p class="small">
+                {{ request.host_url }}event/{{ event.slug }}
+            </p>
+
+        </section>
+
+    </div>
+
+
+    <!-- Uploaded Photograph Gallery -->
+
+    <section class="gallery-section">
+
+        <div class="gallery-header">
+
+            <div>
+                <h2>Uploaded Event Photographs</h2>
+
+                <p class="muted small">
+                    All photographs uploaded to this event
+                    are displayed below.
+                </p>
+            </div>
+
+            <span class="photo-count">
+                {{ event.photos|length }} Photos
+            </span>
+
+        </div>
+
+
+        {% if event.photos %}
+
+            <div class="photo-grid">
+
+                {% for photo in event.photos %}
+
+                    <div class="photo-card">
+
+                        <a href="/photos/{{ event.slug }}/{{ photo.filename }}"
+                           target="_blank">
+
+                            <img
+                                src="/photos/{{ event.slug }}/{{ photo.filename }}"
+                                alt="Event photograph"
+                                loading="lazy">
+
+                        </a>
+
+                        <div class="photo-info">
+
+                            <span class="muted">
+                                {{ photo.filename }}
+                            </span>
+
+                        </div>
+
+                    </div>
+
+                {% endfor %}
+
+            </div>
+
+        {% else %}
+
+            <div class="empty-gallery">
+
+                <h3>No Photographs Uploaded Yet</h3>
+
+                <p class="muted">
+                    This event does not have any photographs.
+                    Upload photographs using the upload section above.
+                </p>
+
+            </div>
+
+        {% endif %}
+
+    </section>
+
+</div>
+
+{% endblock %}

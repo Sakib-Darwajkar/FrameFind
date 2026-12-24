@@ -1,0 +1,4 @@
+{% extends "base.html" %}{% block title %}Your matches | FrameFind{% endblock %}{% block content %}
+<a href="{{ url_for('event_page',slug=event.slug) }}">← Search again</a><p class="eyebrow">YOUR RESULTS</p><h1>Photos that may include you</h1><p class="muted">{{ results|length }} possible match(es) found for {{ event.name }}.</p>
+{% if results %}<div class="gallery">{% for filename in results %}<a class="photo" href="{{ url_for('event_image',slug=event.slug,filename=filename) }}" target="_blank"><img src="{{ url_for('event_image',slug=event.slug,filename=filename) }}" alt="Potential matching event photograph"></a>{% endfor %}</div>{% else %}<div class="empty">No likely matches found. Try a clearer front-facing selfie or contact the event organizer.</div>{% endif %}
+<p class="small muted">Face matching is probabilistic, not identity verification. Please review results before downloading or sharing.</p>{% endblock %}
